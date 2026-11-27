@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import CopyPageButton from "./CopyPageButton";
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
+import { LISTING_PAGE_CLASSES } from "./htmlToMarkdown";
 
 // Docusaurus calls this client-module lifecycle from a layout effect after
 // every route commit. The first call (previousLocation === null) happens once
@@ -28,6 +29,14 @@ if (ExecutionEnvironment.canUseDOM) {
   };
 
   const getPlacement = () => getPluginOptions().placement || "auto";
+
+  // Blog list/tag/author pages show several posts, each in its own <article>;
+  // a button there would copy only the first post, so those pages get none.
+  // Docusaurus marks them with <html> classes (ThemeClassNames.page).
+  const isListingPage = () => {
+    const classList = document.documentElement.classList;
+    return LISTING_PAGE_CLASSES.some((name) => classList.contains(name));
+  };
 
   const isVisible = (element) => {
     if (!element) {
@@ -74,6 +83,11 @@ if (ExecutionEnvironment.canUseDOM) {
   // button in normal document flow — fixed-viewport placement is brittle
   // because it overlaps navbars/edit-this-page widgets.
   const injectToFallbackLocation = () => {
+    if (isListingPage()) {
+      cleanup();
+      return;
+    }
+
     // Prefer the actual <article> element since that's where breadcrumbs/h1 live.
     const articleContent = findArticleContent();
 
@@ -149,6 +163,11 @@ if (ExecutionEnvironment.canUseDOM) {
 
   // Fast injection for navigation (when sidebar already exists)
   const fastInjectCopyPageButton = () => {
+    if (isListingPage()) {
+      cleanup();
+      return;
+    }
+
     const sidebar = findSidebar();
 
     if (!sidebar && getPlacement() === "toc") {
@@ -214,6 +233,11 @@ if (ExecutionEnvironment.canUseDOM) {
 
   // Reliable injection for page refresh/initial load (when DOM might not be ready)
   const reliableInjectCopyPageButton = () => {
+    if (isListingPage()) {
+      cleanup();
+      return;
+    }
+
     injectionAttempts++;
     
     const sidebar = findSidebar();
@@ -316,6 +340,11 @@ if (ExecutionEnvironment.canUseDOM) {
 
   // Fast route change handler (navigation within SPA)
   const handleRouteChange = () => {
+    if (isListingPage()) {
+      cleanup();
+      return;
+    }
+
     // Check if button is properly attached before cleaning up
     const container = document.getElementById("copy-page-button-container");
     const sidebar = findSidebar();
@@ -524,8 +553,20 @@ if (ExecutionEnvironment.canUseDOM) {
     ) {
       return;
     }
-    handleRouteChange();
+    // Helmet applies the new page's <html> class in a requestAnimationFrame
+    // queued during this same commit, so by our frame the class (used by
+    // isListingPage) is current. The class observer below is the safety net.
+    requestAnimationFrame(handleRouteChange);
   };
+
+  // Re-check placement whenever the <html> class changes, in case Helmet
+  // applies it later than the frame above (e.g. a deferred re-render): adds
+  // the button when leaving a listing page, removes it on arriving at one.
+  new MutationObserver(() => {
+    if (initialized) {
+      handleRouteChange();
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
   // Loaded after hydration already finished (e.g. imported lazily from another
   // client module rather than registered by the plugin): there is no first

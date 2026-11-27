@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const { extractPageMarkdownFromHtml } = require("./htmlToMarkdown");
+const { extractPageMarkdownFromHtml, isListingPageHtml } = require("./htmlToMarkdown");
 
 const trimRoutePath = (routePath) => {
   return String(routePath || "")
@@ -174,8 +174,15 @@ module.exports = function copyPageButtonPlugin(context, options = {}) {
           return;
         }
 
+        const html = fs.readFileSync(htmlPath, "utf8");
+        // Blog list/tag/author pages hold many posts; a .md of the first one
+        // would be wrong, so skip them (single posts still get a .md).
+        if (isListingPageHtml(html)) {
+          return;
+        }
+
         const markdown = extractPageMarkdownFromHtml(
-          fs.readFileSync(htmlPath, "utf8"),
+          html,
           getPageUrl(siteConfig, routePath),
           { requireDocContent: true }
         );

@@ -17,6 +17,25 @@ const SELECTORS_TO_REMOVE = [
   ".line-number",
 ];
 
+// <html> classes Docusaurus (ThemeClassNames.page) sets on pages that list
+// several blog posts. These pages have one <article> per post, so "the page"
+// isn't a single document: extraction would grab only the first post.
+const LISTING_PAGE_CLASSES = [
+  "blog-list-page",
+  "blog-tags-list-page",
+  "blog-tags-post-list-page",
+  "blog-authors-list-page",
+  "blog-authors-posts-page",
+];
+
+// Build-time check on emitted HTML: a listing-page class on <html>.
+const isListingPageHtml = (html) => {
+  const htmlTag = /<html\b[^>]*>/i.exec(html);
+  const classMatch = htmlTag && /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(htmlTag[0]);
+  const classes = classMatch ? (classMatch[1] || classMatch[2] || classMatch[3] || "").split(/\s+/) : [];
+  return classes.some((name) => LISTING_PAGE_CLASSES.includes(name));
+};
+
 const RAW_TEXT_TAGS = new Set(["script", "style", "textarea", "title"]);
 const VOID_TAGS = new Set([
   "area",
@@ -763,7 +782,9 @@ const getMarkdownRouteUrl = (pageUrl) => {
 };
 
 module.exports = {
+  LISTING_PAGE_CLASSES,
   SELECTORS_TO_REMOVE,
+  isListingPageHtml,
   cleanText,
   convertToMarkdown,
   extractPageMarkdownFromDocument,

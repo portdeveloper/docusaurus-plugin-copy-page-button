@@ -63,3 +63,70 @@ test("generates markdown for the flat `<route>.html` layout (trailingSlash: fals
     "expected guide.md to be generated for the flat layout"
   );
 });
+
+const blogPage = (htmlClass, articleCount) => `<!DOCTYPE html>
+<html class="${htmlClass}">
+  <body>
+    <div class="main-wrapper">
+      <main>
+        ${Array.from({ length: articleCount }, (_, i) =>
+          `<article><h2><a href="/blog/post-${i}">Post ${i}</a></h2><p>Excerpt ${i}.</p></article>`
+        ).join("\n        ")}
+      </main>
+    </div>
+  </body>
+</html>`;
+
+const writePage = (outDir, route, html) => {
+  const htmlPath = path.join(outDir, route, "index.html");
+  fs.mkdirSync(path.dirname(htmlPath), { recursive: true });
+  fs.writeFileSync(htmlPath, html);
+};
+
+const runPostBuildRoutes = (outDir, routesPaths) => {
+  copyPageButtonPlugin({}, { generateMarkdownRoutes: true }).postBuild({
+    siteConfig: SITE_CONFIG,
+    routesPaths,
+    outDir,
+  });
+};
+
+test("skips blog listing pages but still generates single blog posts", () => {
+  const outDir = makeOutDir();
+  const listing = {
+    "/blog": "blog-wrapper blog-list-page plugin-blog",
+    "/blog/tags": "blog-wrapper blog-tags-list-page plugin-blog",
+    "/blog/tags/news": "blog-wrapper blog-tags-post-list-page plugin-blog",
+    "/blog/authors": "blog-wrapper blog-authors-list-page plugin-blog",
+    "/blog/authors/jane": "blog-wrapper blog-authors-posts-page plugin-blog",
+  };
+  // One article each: the <html> class alone must be enough to skip them
+  // (a tag with a single post still renders a listing page).
+  Object.entries(listing).forEach(([route, cls]) => writePage(outDir, route, blogPage(cls, 1)));
+  writePage(
+    outDir,
+    "/blog/hello",
+    PAGE_HTML.replace("<html>", '<html class="blog-wrapper blog-post-page plugin-blog">')
+  );
+
+  runPostBuildRoutes(outDir, [...Object.keys(listing), "/blog/hello"]);
+
+  Object.keys(listing).forEach((route) => {
+    assert.ok(!fs.existsSync(path.join(outDir, `${route}.md`)), `expected no ${route}.md`);
+  });
+  assert.ok(fs.existsSync(path.join(outDir, "blog", "hello.md")), "expected blog/hello.md");
+});
+
+test("still generates docs category index pages that render several articles", () => {
+  const outDir = makeOutDir();
+  // Generated-index pages render each doc card as an <article>; their .md is
+  // a useful link list, so only the blog listing classes opt a page out.
+  writePage(outDir, "/docs/category/basics", blogPage("docs-wrapper plugin-docs docs-doc-page", 3));
+
+  runPostBuildRoutes(outDir, ["/docs/category/basics"]);
+
+  assert.ok(
+    fs.existsSync(path.join(outDir, "docs", "category", "basics.md")),
+    "expected docs/category/basics.md"
+  );
+});
