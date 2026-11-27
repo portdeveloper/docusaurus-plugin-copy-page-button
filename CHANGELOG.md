@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## 0.8.7 — 2026-11-27
+
+### Fixed
+
+- Blog listing pages (the post list, tags list, tag, and author pages) no longer get a "Copy page" button. It was inserted into the first `<article>` on the page, so Copy returned only that post (on the tags list, only the first letter group), titled "Documentation Page". Single blog posts keep the button and copy the whole post. Listing pages are detected by the `<html>` classes Docusaurus sets on them, re-checked after client-side navigation (#8).
+- `generateMarkdownRoutes` no longer writes `.md` files for those listing pages (`/blog.md`, `/blog/tags.md`, `/blog/tags/<tag>.md`, `/blog/authors/<author>.md`), which contained only the first post or tag group. Single posts, docs, and docs category index pages are unchanged.
+
 ## 0.8.6 — 2026-11-10
 
 ### Fixed
