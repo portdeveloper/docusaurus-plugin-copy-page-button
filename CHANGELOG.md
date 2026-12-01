@@ -6,9 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## 0.9.0 — 2026-12-01
+
 ### Added
 
 - `copy-link` action — copies a link to the current page's Markdown (`.md`) URL to the clipboard. It resolves the same URL the "Open in …" AI actions use (honouring `markdownUrl` / `generateMarkdownRoutes`), so on sites that serve per-page markdown it copies the `.md` link instead of the HTML page URL. Opt-in: it is not part of the default actions, so add `'copy-link'` to `enabledActions` to show it; labels are overridable via `labels.copyLink`. Thanks @azizbecha (#9).
+
+### Removed
+
+- The deprecated `docusaurus-route-update` DOM event listener in `src/client.js` (deprecated in 0.8.6). Docusaurus never dispatches this event, so default setups are unaffected: the button is injected through the `onRouteDidUpdate` client lifecycle. If your site dispatches the event itself as a workaround for #11, the dispatch no longer does anything — drop the workaround and use the default `injectButton: true`.
 
 ## 0.8.7 — 2026-11-27
 
