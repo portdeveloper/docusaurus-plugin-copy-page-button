@@ -217,7 +217,7 @@ module.exports = {
 **Available actions:**
 - `'copy'` - Copy page as Markdown
 - `'view'` - View as Markdown in new tab
-- `'copy-link'` - Copy a link to the page's Markdown (`.md`) URL
+- `'copy-link'` - Copy a link to the page's Markdown (`.md`) URL (opt-in, not enabled by default)
 - `'chatgpt'` - Open in ChatGPT
 - `'claude'` - Open in Claude
 - `'perplexity'` - Open in Perplexity
@@ -226,7 +226,9 @@ module.exports = {
 - `'mcp-cursor'` - Install MCP server in Cursor (shown when `mcpServer` is configured)
 - `'mcp-vscode'` - Install MCP server in VS Code (shown when `mcpServer` is configured)
 
-**Default:** Standard actions are enabled: `['copy', 'view', 'copy-link', 'chatgpt', 'claude', 'perplexity', 'gemini']`. MCP actions are enabled automatically only when `mcpServer` is configured.
+**Default:** Standard actions are enabled: `['copy', 'view', 'chatgpt', 'claude', 'perplexity', 'gemini']`. MCP actions are enabled automatically only when `mcpServer` is configured.
+
+`'copy-link'` is opt-in: add it to `enabledActions` to show it. It copies the same URL the "Open in ChatGPT/Claude/…" actions reference, so enable it on sites that serve per-page markdown (`generateMarkdownRoutes: true` or `markdownUrl: true`); without either, it copies the regular page URL.
 
 **Example configurations:**
 
@@ -238,6 +240,9 @@ enabledActions: ['copy']
 enabledActions: ['copy', 'view']
 
 // All standard AI actions (default)
+enabledActions: ['copy', 'view', 'chatgpt', 'claude', 'perplexity', 'gemini']
+
+// Defaults plus the opt-in "Copy link to Markdown" action
 enabledActions: ['copy', 'view', 'copy-link', 'chatgpt', 'claude', 'perplexity', 'gemini']
 ```
 
