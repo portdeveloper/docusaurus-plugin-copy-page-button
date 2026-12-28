@@ -624,15 +624,4 @@ if (ExecutionEnvironment.canUseDOM) {
       }
     }, 300);
   });
-
-  // Deprecated: Docusaurus never dispatches this event. Kept for 0.8.x so
-  // sites that dispatch it themselves (a workaround for #11) keep working;
-  // slated for removal in 0.9.0.
-  document.addEventListener("docusaurus-route-update", () => {
-    if (!initialized) {
-      initializeOnce();
-      return;
-    }
-    handleRouteChange();
-  });
 }

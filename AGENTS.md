@@ -29,7 +29,7 @@ The plugin uses a sophisticated injection system in `src/client.js`:
 - **Fast injection** for SPA navigation when sidebar already exists
 - **Reliable injection** for page refreshes with retry logic and timeout handling
 - **Responsive handling** for layout changes and mobile/desktop transitions
-- **Route change detection** using multiple strategies (popstate, docusaurus events, URL monitoring)
+- **Route change detection** driven by Docusaurus's `onRouteDidUpdate` client lifecycle (with an `<html>` class `MutationObserver` for listing pages)
 
 ### Content Extraction
 
