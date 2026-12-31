@@ -106,7 +106,132 @@ const getHtmlRoutePaths = (outDir) => {
   return routePaths;
 };
 
-module.exports = function copyPageButtonPlugin(context, options = {}) {
+const VALID_PLACEMENTS = new Set(["auto", "toc", "article"]);
+const VALID_ACTIONS = new Set([
+  "copy",
+  "view",
+  "copy-link",
+  "chatgpt",
+  "claude",
+  "perplexity",
+  "gemini",
+  "mcp-copy",
+  "mcp-cursor",
+  "mcp-vscode",
+]);
+
+const isPlainObject = (value) =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const validateOptions = ({ options = {} } = {}) => {
+  if (!isPlainObject(options)) {
+    throw new Error(
+      "docusaurus-plugin-copy-page-button: plugin options must be an object."
+    );
+  }
+
+  const {
+    placement,
+    enabledActions,
+    generateMarkdownRoutes,
+    injectButton,
+    splitButton,
+    markdownUrl,
+    prompt,
+    mcpServer,
+    customStyles,
+    labels,
+  } = options;
+
+  if (placement !== undefined && !VALID_PLACEMENTS.has(placement)) {
+    throw new Error(
+      `docusaurus-plugin-copy-page-button: invalid "placement" (${JSON.stringify(
+        placement
+      )}). Expected one of: ${Array.from(VALID_PLACEMENTS).join(", ")}.`
+    );
+  }
+
+  if (enabledActions !== undefined) {
+    if (!Array.isArray(enabledActions)) {
+      throw new Error(
+        'docusaurus-plugin-copy-page-button: "enabledActions" must be an array of action IDs.'
+      );
+    }
+    const unknownActions = enabledActions.filter(
+      (action) => typeof action !== "string" || !VALID_ACTIONS.has(action)
+    );
+    if (unknownActions.length > 0) {
+      throw new Error(
+        `docusaurus-plugin-copy-page-button: unknown "enabledActions" (${unknownActions
+          .map((item) => JSON.stringify(item))
+          .join(", ")}). Valid actions: ${Array.from(VALID_ACTIONS).join(", ")}.`
+      );
+    }
+  }
+
+  for (const [name, value] of [
+    ["generateMarkdownRoutes", generateMarkdownRoutes],
+    ["injectButton", injectButton],
+    ["splitButton", splitButton],
+  ]) {
+    if (value !== undefined && typeof value !== "boolean") {
+      throw new Error(
+        `docusaurus-plugin-copy-page-button: "${name}" must be a boolean.`
+      );
+    }
+  }
+
+  if (
+    markdownUrl !== undefined &&
+    typeof markdownUrl !== "boolean" &&
+    typeof markdownUrl !== "function"
+  ) {
+    throw new Error(
+      'docusaurus-plugin-copy-page-button: "markdownUrl" must be a boolean or function.'
+    );
+  }
+
+  if (
+    prompt !== undefined &&
+    typeof prompt !== "string" &&
+    typeof prompt !== "function"
+  ) {
+    throw new Error(
+      'docusaurus-plugin-copy-page-button: "prompt" must be a string or function.'
+    );
+  }
+
+  if (
+    mcpServer !== undefined &&
+    mcpServer !== null &&
+    typeof mcpServer !== "string" &&
+    !isPlainObject(mcpServer)
+  ) {
+    throw new Error(
+      'docusaurus-plugin-copy-page-button: "mcpServer" must be a URL string, config object, or null.'
+    );
+  }
+
+  for (const [name, value] of [
+    ["customStyles", customStyles],
+    ["labels", labels],
+  ]) {
+    if (value !== undefined && !isPlainObject(value)) {
+      throw new Error(
+        `docusaurus-plugin-copy-page-button: "${name}" must be an object.`
+      );
+    }
+  }
+
+  // Docusaurus requires every validated plugin options object to carry an `id`
+  // (normally defaulted by Joi's `normalizePluginOptions` to `"default"`).
+  return {
+    ...options,
+    id: options.id ?? "default",
+  };
+};
+
+function copyPageButtonPlugin(context, options = {}) {
   const {
     customStyles = {},
     enabledActions,
@@ -197,4 +322,8 @@ module.exports = function copyPageButtonPlugin(context, options = {}) {
       });
     },
   };
-};
+}
+
+copyPageButtonPlugin.validateOptions = validateOptions;
+
+module.exports = copyPageButtonPlugin;
