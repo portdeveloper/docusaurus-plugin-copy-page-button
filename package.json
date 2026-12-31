@@ -3,6 +3,19 @@
   "version": "0.9.0",
   "description": "Docusaurus plugin that adds a copy page button to extract documentation content as markdown for AI tools like ChatGPT, Claude, Perplexity, and Gemini",
   "main": "src/index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./react": {
+      "types": "./react.d.ts",
+      "default": "./react.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
   "files": [
     "src",
     "index.d.ts",
@@ -46,7 +59,6 @@
     "@docusaurus/core": "^3.0.0",
     "react": "^18.0.0 || ^19.0.0"
   },
-  "types": "index.d.ts",
   "scripts": {
     "test": "node --test",
     "pack:check": "npm pack --dry-run"
