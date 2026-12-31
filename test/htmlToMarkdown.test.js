@@ -218,6 +218,56 @@ test("handles minified HTML with omitted optional closing tags (th, td, tr, thea
   );
 });
 
+test("decodes numeric and hex HTML entities, converts links/images, and skips empty emphasis", () => {
+  const html = `
+    <p>&#169; 2026 &#x2192; &#x1F680; <strong></strong><em> </em></p>
+    <p><a href="https://docusaurus.io">Docusaurus</a> and <a href="#local">Local</a></p>
+    <p><img src="/img/logo.png" alt="Logo" /><img alt="No src" /></p>
+  `;
+
+  const md = convertToMarkdown(html);
+  assert.equal(
+    md,
+    [
+      "© 2026 → 🚀",
+      "",
+      "[Docusaurus](https://docusaurus.io) and Local",
+      "",
+      "![Logo](/img/logo.png)",
+    ].join("\n")
+  );
+});
+
+test("extracts code from Prism token-line spans, data-code, and filters line-number divs", () => {
+  const prismHtml = `
+    <pre class="prism-code language-tsx">
+      <code>
+        <span class="token-line">const a = 1;</span>
+        <span class="token-line">const b = 2;</span>
+      </code>
+    </pre>
+  `;
+  assert.equal(
+    convertToMarkdown(prismHtml),
+    "```tsx\nconst a = 1;\nconst b = 2;\n```"
+  );
+
+  const dataCodeHtml =
+    '<pre><code class="language-sh" data-code="echo hi">ignored</code></pre>';
+  assert.equal(convertToMarkdown(dataCodeHtml), "```sh\necho hi\n```");
+
+  const lineNumberDivHtml = `
+    <pre><code class="language-js">
+      <div class="codeLineNumber_1">1</div>
+      <div>console.log("ok");</div>
+    </code></pre>
+  `;
+  assert.equal(
+    convertToMarkdown(lineNumberDivHtml),
+    '```js\nconsole.log("ok");\n```'
+  );
+});
+
 test("derives markdown route URLs cleanly", () => {
   assert.equal(toMarkdownPathname("/"), "/index.md");
   assert.equal(toMarkdownPathname("/docs/intro/"), "/docs/intro.md");
