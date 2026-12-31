@@ -3,6 +3,28 @@
   display: inline-block;
 }
 
+.splitButtonGroup {
+  display: inline-flex;
+  align-items: stretch;
+  margin-bottom: 16px;
+}
+
+.splitButtonGroup .copyPageButton {
+  margin-bottom: 0;
+}
+
+.splitPrimaryButton {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.splitToggleButton {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-left: 0;
+  padding: 8px 10px;
+}
+
 .copyPageButton {
   display: flex;
   align-items: center;

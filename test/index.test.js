@@ -154,6 +154,7 @@ test("passes serialized plugin options via setGlobalData without inline scripts"
       placement: "article",
       markdownUrl: (url) => `${url}.md`,
       prompt: "Summarize {url}",
+      splitButton: true,
       labels: {
         button: { label: "Copy Markdown" },
       },
@@ -170,6 +171,7 @@ test("passes serialized plugin options via setGlobalData without inline scripts"
   assert.equal(captured.placement, "article");
   assert.equal(captured.markdownUrl, undefined);
   assert.equal(captured.prompt, "Summarize {url}");
+  assert.equal(captured.splitButton, true);
   assert.deepEqual(captured.labels, { button: { label: "Copy Markdown" } });
 });
 

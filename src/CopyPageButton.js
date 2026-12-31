@@ -81,6 +81,7 @@ export default function CopyPageButton({
   mcpServer = null,
   labels = {},
   prompt,
+  splitButton = false,
 }) {
   const t = (group, field, defaultMessage) => {
     const override = labels?.[group]?.[field];
@@ -98,6 +99,7 @@ export default function CopyPageButton({
   const [dropdownPosition, setDropdownPosition] = useState(null);
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
+  const containerRef = useRef(null);
   const copiedTimeoutRef = useRef(null);
   const pendingFocusIndexRef = useRef(null);
 
@@ -127,14 +129,15 @@ export default function CopyPageButton({
   const dropdownItemStyleConfig = customStyles.dropdownItem || {};
 
   const updateDropdownPosition = () => {
-    if (typeof window === 'undefined' || !buttonRef.current) {
+    const anchor = (splitButton && containerRef.current) || buttonRef.current;
+    if (typeof window === 'undefined' || !anchor) {
       return false;
     }
 
     const dropdownHeight = dropdownRef.current
       ? dropdownRef.current.offsetHeight
       : 0;
-    setDropdownPosition(getDropdownPosition(buttonRef.current, dropdownHeight));
+    setDropdownPosition(getDropdownPosition(anchor, dropdownHeight));
     return true;
   };
 
@@ -731,74 +734,125 @@ export default function CopyPageButton({
   const dropdownProps = mergeStyles(styles.copyPageDropdown, dropdownStyleConfig);
   const dropdownItemProps = mergeStyles(styles.dropdownItem, dropdownItemStyleConfig);
 
+  const handlePrimaryCopyClick = () => {
+    emitInteraction("copy");
+    copyPageContent();
+    closeDropdown();
+  };
+
+  const hasSecondaryActions = dropdownItems.some((item) => item.id !== "copy");
+
+  const copyIconSvg = copied ? (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={styles.copiedIcon}
+      aria-hidden="true"
+    >
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+  ) : (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+    </svg>
+  );
+
+  const buttonLabelText = copied
+    ? t("button", "copied", "Copied!")
+    : t("button", "label", "Copy page");
+
+  const chevronSvg = (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+      className={
+        isOpen ? `${styles.chevron} ${styles.open}` : styles.chevron
+      }
+    >
+      <polyline points="6,9 12,15 18,9"></polyline>
+    </svg>
+  );
+
   return (
     <>
       <div
         className={containerProps.className}
         style={containerProps.style}
         data-copy-page-button-container=""
+        ref={containerRef}
       >
-        <button
-          type="button"
-          className={buttonProps.className}
-          style={buttonProps.style}
-          onClick={handleButtonClick}
-          onKeyDown={handleButtonKeyDown}
-          aria-expanded={isOpen}
-          aria-haspopup="menu"
-          data-copy-page-button-trigger=""
-          data-copy-page-copied={copied ? "true" : undefined}
-          ref={buttonRef}
-        >
-          {copied ? (
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={styles.copiedIcon}
-              aria-hidden="true"
+        {splitButton ? (
+          <div className={styles.splitButtonGroup}>
+            <button
+              type="button"
+              className={
+                hasSecondaryActions
+                  ? `${buttonProps.className} ${styles.splitPrimaryButton}`
+                  : buttonProps.className
+              }
+              style={buttonProps.style}
+              onClick={handlePrimaryCopyClick}
+              data-copy-page-action="copy"
+              data-copy-page-copied={copied ? "true" : undefined}
             >
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-          ) : (
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-          )}
-          <span className={styles.copyPageText}>
-            {copied
-              ? t("button", "copied", "Copied!")
-              : t("button", "label", "Copy page")}
-          </span>
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
-            className={
-              isOpen ? `${styles.chevron} ${styles.open}` : styles.chevron
-            }
+              {copyIconSvg}
+              <span className={styles.copyPageText}>{buttonLabelText}</span>
+            </button>
+            {hasSecondaryActions && (
+              <button
+                type="button"
+                className={`${buttonProps.className} ${styles.splitToggleButton}`}
+                style={buttonProps.style}
+                onClick={handleButtonClick}
+                onKeyDown={handleButtonKeyDown}
+                aria-label={t("button", "moreActions", "More actions")}
+                aria-expanded={isOpen}
+                aria-haspopup="menu"
+                data-copy-page-button-trigger=""
+                ref={buttonRef}
+              >
+                {chevronSvg}
+              </button>
+            )}
+          </div>
+        ) : (
+          <button
+            type="button"
+            className={buttonProps.className}
+            style={buttonProps.style}
+            onClick={handleButtonClick}
+            onKeyDown={handleButtonKeyDown}
+            aria-expanded={isOpen}
+            aria-haspopup="menu"
+            data-copy-page-button-trigger=""
+            data-copy-page-copied={copied ? "true" : undefined}
+            ref={buttonRef}
           >
-            <polyline points="6,9 12,15 18,9"></polyline>
-          </svg>
-        </button>
+            {copyIconSvg}
+            <span className={styles.copyPageText}>{buttonLabelText}</span>
+            {chevronSvg}
+          </button>
+        )}
         <span className={styles.srOnly} role="status" aria-live="polite">
           {copied ? t("button", "copied", "Copied!") : ""}
         </span>

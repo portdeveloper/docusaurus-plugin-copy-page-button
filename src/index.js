@@ -116,6 +116,7 @@ module.exports = function copyPageButtonPlugin(context, options = {}) {
     placement = 'auto',
     mcpServer = null,
     prompt,
+    splitButton = false,
     ...otherOptions
   } = options;
 
@@ -144,6 +145,7 @@ module.exports = function copyPageButtonPlugin(context, options = {}) {
         placement,
         mcpServer,
         prompt: typeof prompt === "function" ? undefined : prompt,
+        splitButton,
         ...otherOptions,
       });
     },
