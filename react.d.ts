@@ -68,6 +68,11 @@ export type CopyPageButtonProps = {
   markdownUrl?: boolean | ((pageUrl: string) => string);
   mcpServer?: McpServerOption | null;
   labels?: CopyPageButtonLabels;
+  /**
+   * Custom prompt sent to AI tools (ChatGPT, Claude, Perplexity, Gemini).
+   * Accepts a template string with `{url}` or a `(pageUrl) => string` function.
+   */
+  prompt?: string | ((pageUrl: string) => string);
 };
 
 declare const CopyPageButton: ComponentType<CopyPageButtonProps>;

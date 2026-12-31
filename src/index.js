@@ -115,6 +115,7 @@ module.exports = function copyPageButtonPlugin(context, options = {}) {
     injectButton = true,
     placement = 'auto',
     mcpServer = null,
+    prompt,
     ...otherOptions
   } = options;
 
@@ -137,11 +138,12 @@ module.exports = function copyPageButtonPlugin(context, options = {}) {
         enabledActions,
         generateMarkdownRoutes,
         // Functions can't survive JSON serialization across the plugin/client
-        // boundary, so auto-injection supports the boolean form. Render the
-        // React component directly for a function `markdownUrl`.
+        // boundary, so auto-injection supports the non-function forms. Render
+        // the React component directly for function `markdownUrl` or `prompt`.
         markdownUrl: typeof markdownUrl === "function" ? undefined : markdownUrl,
         placement,
         mcpServer,
+        prompt: typeof prompt === "function" ? undefined : prompt,
         ...otherOptions,
       });
     },

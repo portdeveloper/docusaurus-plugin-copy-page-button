@@ -76,6 +76,12 @@ export type CopyPageButtonPluginOptions = {
   placement?: 'auto' | 'toc' | 'article';
   mcpServer?: McpServerOption | null;
   labels?: CopyPageButtonLabels;
+  /**
+   * Custom prompt template sent to AI tools (ChatGPT, Claude, Perplexity,
+   * Gemini). Use `{url}` where the resolved page URL should be inserted.
+   * For a `(pageUrl) => string` function, render the React component directly.
+   */
+  prompt?: string;
 };
 
 export default function copyPageButtonPlugin(

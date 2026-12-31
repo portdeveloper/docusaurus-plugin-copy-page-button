@@ -453,6 +453,26 @@ Available translation IDs:
 | `copyPageButton.mcpCopy.title` / `.description` | `Copy MCP config` / `Copy MCP server JSON` |
 | `copyPageButton.mcpCursor.title` / `.description` | `Install in Cursor` / `Open Cursor MCP installer` |
 | `copyPageButton.mcpVscode.title` / `.description` | `Install in VS Code` / `Open VS Code MCP installer` |
+| `copyPageButton.ai.prompt` | `Please read and explain this documentation page: {url} ...` (supports `{url}` placeholder) |
+
+#### Customizing the AI prompt
+
+Override the prompt sent to ChatGPT, Claude, Perplexity, and Gemini directly via the `prompt` option using `{url}` for the resolved page (or `.md`) URL:
+
+```js
+module.exports = {
+  plugins: [
+    [
+      "docusaurus-plugin-copy-page-button",
+      {
+        prompt: "Summarize this documentation page and highlight key APIs: {url}",
+      },
+    ],
+  ],
+};
+```
+
+When rendering `<CopyPageButton />` directly (Option 4), `prompt` also accepts a `(pageUrl) => string` function.
 
 ## Markdown URL routes
 
