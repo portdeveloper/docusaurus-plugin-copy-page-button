@@ -85,6 +85,28 @@ if (ExecutionEnvironment.canUseDOM) {
     document.querySelector(".markdown") ||
     document.querySelector('[class*="docItemContainer"]');
 
+  const mountCopyPageButton = (container) => {
+    if (root) {
+      try {
+        root.unmount();
+      } catch (e) {
+        // Silent cleanup
+      }
+    }
+    root = createRoot(container);
+
+    const renderOptions = getPluginOptions();
+    root.render(React.createElement(CopyPageButton, {
+      customStyles: renderOptions.customStyles,
+      enabledActions: renderOptions.enabledActions,
+      generateMarkdownRoutes: renderOptions.generateMarkdownRoutes,
+      markdownUrl: renderOptions.markdownUrl,
+      mcpServer: renderOptions.mcpServer,
+      labels: renderOptions.labels,
+      prompt: renderOptions.prompt,
+    }));
+  };
+
   // Fallback injection for pages without TOC.
   // Inject the button inline at the top of the article (right after the
   // breadcrumbs if present, otherwise as the article's first child). Keeps the
@@ -149,24 +171,7 @@ if (ExecutionEnvironment.canUseDOM) {
       articleContent.insertBefore(container, articleContent.firstChild);
     }
 
-    if (root) {
-      try {
-        root.unmount();
-      } catch (e) {
-        // Silent cleanup
-      }
-    }
-    root = createRoot(container);
-
-    const renderOptions = getPluginOptions();
-    root.render(React.createElement(CopyPageButton, {
-      customStyles: renderOptions.customStyles,
-      enabledActions: renderOptions.enabledActions,
-      generateMarkdownRoutes: renderOptions.generateMarkdownRoutes,
-      markdownUrl: renderOptions.markdownUrl,
-      mcpServer: renderOptions.mcpServer,
-      labels: renderOptions.labels
-    }));
+    mountCopyPageButton(container);
   };
 
   // Fast injection for navigation (when sidebar already exists)
@@ -219,24 +224,7 @@ if (ExecutionEnvironment.canUseDOM) {
 
     sidebar.insertBefore(container, sidebar.firstChild);
 
-    if (root) {
-      try {
-        root.unmount();
-      } catch (e) {
-        // Silent cleanup
-      }
-    }
-    root = createRoot(container);
-
-    const renderOptions = getPluginOptions();
-    root.render(React.createElement(CopyPageButton, {
-      customStyles: renderOptions.customStyles,
-      enabledActions: renderOptions.enabledActions,
-      generateMarkdownRoutes: renderOptions.generateMarkdownRoutes,
-      markdownUrl: renderOptions.markdownUrl,
-      mcpServer: renderOptions.mcpServer,
-      labels: renderOptions.labels
-    }));
+    mountCopyPageButton(container);
   };
 
   // Reliable injection for page refresh/initial load (when DOM might not be ready)
@@ -303,24 +291,7 @@ if (ExecutionEnvironment.canUseDOM) {
 
     sidebar.insertBefore(container, sidebar.firstChild);
 
-    if (root) {
-      try {
-        root.unmount();
-      } catch (e) {
-        // Silent cleanup
-      }
-    }
-    root = createRoot(container);
-
-    const renderOptions = getPluginOptions();
-    root.render(React.createElement(CopyPageButton, {
-      customStyles: renderOptions.customStyles,
-      enabledActions: renderOptions.enabledActions,
-      generateMarkdownRoutes: renderOptions.generateMarkdownRoutes,
-      markdownUrl: renderOptions.markdownUrl,
-      mcpServer: renderOptions.mcpServer,
-      labels: renderOptions.labels
-    }));
+    mountCopyPageButton(container);
 
     // Reset injection attempts on successful injection
     injectionAttempts = 0;

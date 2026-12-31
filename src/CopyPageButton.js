@@ -9,6 +9,8 @@ const {
 // `copy-link` is opt-in: it only appears when a site lists it in `enabledActions`.
 const DEFAULT_ACTIONS = ['copy', 'view', 'chatgpt', 'claude', 'perplexity', 'gemini'];
 const DEFAULT_MCP_ACTIONS = ['mcp-copy', 'mcp-cursor', 'mcp-vscode'];
+const DEFAULT_AI_PROMPT =
+  "Please read and explain this documentation page: {url}\n\nPlease provide a clear summary and help me understand the key concepts covered in this documentation.";
 const POSITIONING_PROPS = ['position', 'top', 'right', 'bottom', 'left', 'zIndex', 'transform'];
 const DROPDOWN_WIDTH = 300;
 // useLayoutEffect warns during SSR; fall back to useEffect on the server.
@@ -77,7 +79,8 @@ export default function CopyPageButton({
   generateMarkdownRoutes = false,
   markdownUrl,
   mcpServer = null,
-  labels = {}
+  labels = {},
+  prompt,
 }) {
   const t = (group, field, defaultMessage) => {
     const override = labels?.[group]?.[field];
@@ -361,13 +364,34 @@ export default function CopyPageButton({
     }
   };
 
+  const buildAiPrompt = (currentUrl) => {
+    if (typeof prompt === "function") {
+      try {
+        const custom = prompt(currentUrl);
+        if (typeof custom === "string" && custom.trim()) {
+          return custom;
+        }
+      } catch (err) {
+        // Fall through to default prompt.
+      }
+    }
+    if (typeof prompt === "string" && prompt.trim()) {
+      return prompt.replace(/\{url\}/g, currentUrl);
+    }
+    return translate(
+      {
+        id: "copyPageButton.ai.prompt",
+        message: DEFAULT_AI_PROMPT,
+      },
+      { url: currentUrl }
+    );
+  };
+
   const openInAI = (baseUrl, queryParam = 'q', extraParams = {}) => {
     try {
       const currentUrl = resolveContextUrl(window.location.href);
-      const prompt = `Please read and explain this documentation page: ${currentUrl}
-
-Please provide a clear summary and help me understand the key concepts covered in this documentation.`;
-      const params = new URLSearchParams({ [queryParam]: prompt, ...extraParams });
+      const aiPrompt = buildAiPrompt(currentUrl);
+      const params = new URLSearchParams({ [queryParam]: aiPrompt, ...extraParams });
       window.open(
         `${baseUrl}?${params.toString()}`,
         "_blank",
