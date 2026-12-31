@@ -159,6 +159,17 @@ export default function CopyPageButton({
   const handleButtonKeyDown = (event) => {
     if (!isOpen && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
       event.preventDefault();
+      // Prevent the same keydown event from bubbling up to `document` after
+      // the menu opens and advancing focus a second time.
+      event.stopPropagation();
+      if (event.nativeEvent) {
+        if (typeof event.nativeEvent.stopPropagation === "function") {
+          event.nativeEvent.stopPropagation();
+        }
+        if (typeof event.nativeEvent.stopImmediatePropagation === "function") {
+          event.nativeEvent.stopImmediatePropagation();
+        }
+      }
       pendingFocusIndexRef.current = event.key === "ArrowDown" ? 0 : -1;
       updateDropdownPosition();
       setIsOpen(true);
