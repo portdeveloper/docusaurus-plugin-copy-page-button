@@ -444,6 +444,7 @@ Available translation IDs:
 | ID | Default English |
 |---|---|
 | `copyPageButton.button.label` | `Copy page` (visible button text) |
+| `copyPageButton.button.copied` | `Copied!` (temporary confirmation text after copying) |
 | `copyPageButton.copy.title` / `.description` | `Copy page` / `Copy the page as Markdown for LLMs` |
 | `copyPageButton.view.title` / `.description` | `View as Markdown` / `View this page as plain text` |
 | `copyPageButton.copyLink.title` / `.description` | `Copy link to Markdown` / `Copy this page's .md URL` |
