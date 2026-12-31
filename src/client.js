@@ -333,6 +333,7 @@ if (ExecutionEnvironment.canUseDOM) {
         } catch (e) {
           // Silent cleanup
         }
+        root = null;
       }
       container.remove();
     }
@@ -454,6 +455,15 @@ if (ExecutionEnvironment.canUseDOM) {
       return true;
     };
 
+    const maybeWatchForSidebarMigration = () => {
+      const placedContainer = document.getElementById("copy-page-button-container");
+      const landedInFallback =
+        placedContainer && placedContainer.dataset.fallback === "true";
+      if (landedInFallback && getPlacement() === "auto") {
+        watchForSidebarMigration();
+      }
+    };
+
     // Strategy 1: synchronous attempt if DOM is already there.
     if (tryInject()) {
       // Under `auto` placement, a first attempt can land in the in-article
@@ -463,12 +473,7 @@ if (ExecutionEnvironment.canUseDOM) {
       // since the timing varies per load, that's exactly the "inconsistent
       // placement" maintainers see. Hand off to a dedicated watcher that
       // migrates the button up into the sidebar the moment it appears.
-      const placedContainer = document.getElementById("copy-page-button-container");
-      const landedInFallback =
-        placedContainer && placedContainer.dataset.fallback === "true";
-      if (landedInFallback && getPlacement() === "auto") {
-        watchForSidebarMigration();
-      }
+      maybeWatchForSidebarMigration();
       return;
     }
 
@@ -479,6 +484,7 @@ if (ExecutionEnvironment.canUseDOM) {
     mountObserver = new MutationObserver(() => {
       if (tryInject()) {
         stopMountObserver();
+        maybeWatchForSidebarMigration();
       }
     });
     mountObserver.observe(document.body, { childList: true, subtree: true });
@@ -577,9 +583,14 @@ if (ExecutionEnvironment.canUseDOM) {
   }
 
   // Force re-injection on page visibility change (helps with tab switching and refreshes)
+  let visibilityTimer = null;
   document.addEventListener('visibilitychange', () => {
     if (initialized && !document.hidden) {
-      setTimeout(() => {
+      if (visibilityTimer) {
+        clearTimeout(visibilityTimer);
+      }
+      visibilityTimer = setTimeout(() => {
+        visibilityTimer = null;
         const container = document.getElementById("copy-page-button-container");
         const sidebar = findSidebar();
         const articleContent = findArticleContent();
@@ -597,9 +608,15 @@ if (ExecutionEnvironment.canUseDOM) {
     }
   });
 
-  // Handle responsive layout changes
+  // Handle responsive layout changes (debounced so window dragging doesn't
+  // trigger rapid unmount/remount cycles).
+  let resizeTimer = null;
   window.addEventListener("resize", () => {
-    setTimeout(() => {
+    if (resizeTimer) {
+      clearTimeout(resizeTimer);
+    }
+    resizeTimer = setTimeout(() => {
+      resizeTimer = null;
       if (!initialized) {
         return; // Never touch the DOM before hydration has committed.
       }
