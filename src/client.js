@@ -104,6 +104,7 @@ if (ExecutionEnvironment.canUseDOM) {
       mcpServer: renderOptions.mcpServer,
       labels: renderOptions.labels,
       prompt: renderOptions.prompt,
+      splitButton: renderOptions.splitButton,
     }));
   };
 

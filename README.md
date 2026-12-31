@@ -194,6 +194,23 @@ This path is best when maintainers care about first paint, exact visual placemen
 
 ## Configuration
 
+### Split-button mode (one-click copy)
+
+Set `splitButton: true` to render a split button where clicking **Copy page** immediately copies the Markdown (showing a `"Copied!"` checkmark) and clicking the chevron opens the dropdown menu:
+
+```js
+module.exports = {
+  plugins: [
+    [
+      "docusaurus-plugin-copy-page-button",
+      {
+        splitButton: true,
+      },
+    ],
+  ],
+};
+```
+
 ### Enabled Actions
 
 You can control which actions appear in the dropdown menu using the `enabledActions` option. This is particularly useful for private documentation sites where the AI tool links (ChatGPT/Claude/Perplexity/Gemini) won't work properly.
@@ -443,6 +460,7 @@ Available translation IDs:
 |---|---|
 | `copyPageButton.button.label` | `Copy page` (visible button text) |
 | `copyPageButton.button.copied` | `Copied!` (temporary confirmation text after copying) |
+| `copyPageButton.button.moreActions` | `More actions` (`aria-label` on the split-button dropdown toggle) |
 | `copyPageButton.copy.title` / `.description` | `Copy page` / `Copy the page as Markdown for LLMs` |
 | `copyPageButton.view.title` / `.description` | `View as Markdown` / `View this page as plain text` |
 | `copyPageButton.copyLink.title` / `.description` | `Copy link to Markdown` / `Copy this page's .md URL` |

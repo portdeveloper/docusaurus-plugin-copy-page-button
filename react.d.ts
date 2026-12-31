@@ -36,7 +36,7 @@ type LabelGroup = {
 };
 
 export type CopyPageButtonLabels = {
-  button?: {label?: string; copied?: string};
+  button?: {label?: string; copied?: string; moreActions?: string};
   copy?: LabelGroup;
   view?: LabelGroup;
   copyLink?: LabelGroup;
@@ -73,6 +73,12 @@ export type CopyPageButtonProps = {
    * Accepts a template string with `{url}` or a `(pageUrl) => string` function.
    */
   prompt?: string | ((pageUrl: string) => string);
+  /**
+   * When `true`, renders a split button: clicking the primary half copies the
+   * page as Markdown immediately, and clicking the chevron opens the dropdown.
+   * Defaults to `false`.
+   */
+  splitButton?: boolean;
 };
 
 declare const CopyPageButton: ComponentType<CopyPageButtonProps>;
