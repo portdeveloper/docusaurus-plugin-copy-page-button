@@ -231,3 +231,54 @@ test("postBuild is a no-op when generateMarkdownRoutes is false", () => {
 
   assert.ok(!fs.existsSync(path.join(outDir, "guide.md")));
 });
+
+test("validateOptions accepts valid configs (including Docusaurus plugin id) and rejects typos", () => {
+  const valid = {
+    id: "default",
+    placement: "toc",
+    enabledActions: ["copy", "view", "copy-link", "claude"],
+    generateMarkdownRoutes: true,
+    injectButton: true,
+    splitButton: true,
+    markdownUrl: true,
+    prompt: "Summarize {url}",
+    mcpServer: "https://docs.example.com/mcp",
+    customStyles: { button: { className: "custom" } },
+    labels: { button: { label: "Copy" } },
+  };
+
+  assert.deepEqual(
+    copyPageButtonPlugin.validateOptions({ options: valid }),
+    valid
+  );
+
+  // When `id` is omitted, validateOptions must default it to "default" for Docusaurus.
+  assert.deepEqual(
+    copyPageButtonPlugin.validateOptions({ options: { placement: "article" } }),
+    { placement: "article", id: "default" }
+  );
+
+  assert.throws(
+    () => copyPageButtonPlugin.validateOptions({ options: { placement: "sidebar" } }),
+    /invalid "placement"/
+  );
+  assert.throws(
+    () =>
+      copyPageButtonPlugin.validateOptions({
+        options: { enabledActions: ["copy-page"] },
+      }),
+    /unknown "enabledActions"/
+  );
+  assert.throws(
+    () => copyPageButtonPlugin.validateOptions({ options: { splitButton: "yes" } }),
+    /"splitButton" must be a boolean/
+  );
+  assert.throws(
+    () => copyPageButtonPlugin.validateOptions({ options: { prompt: 123 } }),
+    /"prompt" must be a string or function/
+  );
+  assert.throws(
+    () => copyPageButtonPlugin.validateOptions({ options: { mcpServer: 42 } }),
+    /"mcpServer" must be a URL string, config object, or null/
+  );
+});

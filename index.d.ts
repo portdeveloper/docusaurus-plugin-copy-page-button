@@ -90,6 +90,11 @@ export type CopyPageButtonPluginOptions = {
   splitButton?: boolean;
 };
 
+export function validateOptions(args: {
+  options?: CopyPageButtonPluginOptions & {id?: string};
+  validate?: unknown;
+}): CopyPageButtonPluginOptions & {id?: string};
+
 export default function copyPageButtonPlugin(
   context: unknown,
   options?: CopyPageButtonPluginOptions
