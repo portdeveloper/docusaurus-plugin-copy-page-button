@@ -194,6 +194,30 @@ test("renders Docusaurus 3 admonitions, blockquotes, hr, del, details, and named
   assert.ok(md.includes("**More info**\n\nExpanded details."));
 });
 
+test("handles minified HTML with omitted optional closing tags (th, td, tr, thead, tbody, li, p)", () => {
+  const minified =
+    '<table><thead><tr><th style=text-align:left>Option<th style=text-align:center>Type<th style=text-align:right>Default<tbody><tr><td><code>placement</code><td><code>"auto" | "toc"</code><td><code>"auto"</code><tr><td><code>labels</code><td>object<td><code>{}</code></table>' +
+    "<ul><li>Alpha<li>Beta</ul><p>First<p>Second";
+
+  const md = convertToMarkdown(minified);
+  assert.equal(
+    md,
+    [
+      "| Option | Type | Default |",
+      "| :--- | :---: | ---: |",
+      '| `placement` | `"auto" \\| "toc"` | `"auto"` |',
+      "| `labels` | object | `{}` |",
+      "",
+      "- Alpha",
+      "- Beta",
+      "",
+      "First",
+      "",
+      "Second",
+    ].join("\n")
+  );
+});
+
 test("derives markdown route URLs cleanly", () => {
   assert.equal(toMarkdownPathname("/"), "/index.md");
   assert.equal(toMarkdownPathname("/docs/intro/"), "/docs/intro.md");

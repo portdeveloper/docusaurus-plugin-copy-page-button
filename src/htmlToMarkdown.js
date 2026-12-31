@@ -166,6 +166,43 @@ const parseTag = (source) => {
   };
 };
 
+const P_CLOSING_TAGS = new Set([
+  "address", "article", "aside", "blockquote", "details", "div", "dl",
+  "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3",
+  "h4", "h5", "h6", "header", "hr", "main", "nav", "ol", "p", "pre",
+  "section", "table", "ul",
+]);
+
+const closeImplicitTags = (stack, tagName) => {
+  const closeWhile = (tagsToClose, scopeTags) => {
+    while (stack.length > 1) {
+      const topName = stack[stack.length - 1].name;
+      if (scopeTags && scopeTags.has(topName)) {
+        break;
+      }
+      if (tagsToClose.has(topName)) {
+        stack.pop();
+      } else {
+        break;
+      }
+    }
+  };
+
+  if (tagName === "td" || tagName === "th") {
+    closeWhile(new Set(["td", "th"]), new Set(["tr", "table"]));
+  } else if (tagName === "tr") {
+    closeWhile(new Set(["td", "th", "tr"]), new Set(["thead", "tbody", "tfoot", "table"]));
+  } else if (tagName === "thead" || tagName === "tbody" || tagName === "tfoot") {
+    closeWhile(new Set(["td", "th", "tr", "thead", "tbody", "tfoot"]), new Set(["table"]));
+  } else if (tagName === "li") {
+    closeWhile(new Set(["li"]), new Set(["ul", "ol"]));
+  } else if (tagName === "dt" || tagName === "dd") {
+    closeWhile(new Set(["dt", "dd"]), new Set(["dl"]));
+  } else if (P_CLOSING_TAGS.has(tagName)) {
+    closeWhile(new Set(["p"]));
+  }
+};
+
 const parseHtmlToTree = (html) => {
   const root = {
     type: "root",
@@ -224,6 +261,7 @@ const parseHtmlToTree = (html) => {
       continue;
     }
 
+    closeImplicitTags(stack, parsedTag.tagName);
     const parent = stack[stack.length - 1];
     const node = {
       type: "tag",
