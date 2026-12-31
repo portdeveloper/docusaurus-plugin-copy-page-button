@@ -106,6 +106,12 @@ const getHtmlRoutePaths = (outDir) => {
   return routePaths;
 };
 
+const serializeForInlineScript = (value) =>
+  JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+
 module.exports = function copyPageButtonPlugin(context, options = {}) {
   const {
     customStyles = {},
@@ -126,24 +132,25 @@ module.exports = function copyPageButtonPlugin(context, options = {}) {
     },
 
     injectHtmlTags() {
+      if (!injectButton) {
+        return {};
+      }
       return {
         headTags: [
           {
             tagName: 'script',
-            innerHTML: `
-              window.__COPY_PAGE_BUTTON_OPTIONS__ = ${JSON.stringify({
-                customStyles,
-                enabledActions,
-                generateMarkdownRoutes,
-                // Functions can't survive JSON serialization into the injected
-                // script, so the auto-injection path supports the boolean form.
-                // Use the React component directly for a function `markdownUrl`.
-                markdownUrl: typeof markdownUrl === "function" ? undefined : markdownUrl,
-                placement,
-                mcpServer,
-                ...otherOptions
-              })};
-            `
+            innerHTML: `window.__COPY_PAGE_BUTTON_OPTIONS__ = ${serializeForInlineScript({
+              customStyles,
+              enabledActions,
+              generateMarkdownRoutes,
+              // Functions can't survive JSON serialization into the injected
+              // script, so the auto-injection path supports the boolean form.
+              // Use the React component directly for a function `markdownUrl`.
+              markdownUrl: typeof markdownUrl === "function" ? undefined : markdownUrl,
+              placement,
+              mcpServer,
+              ...otherOptions
+            })};`,
           }
         ]
       };

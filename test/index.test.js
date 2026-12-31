@@ -130,3 +130,26 @@ test("still generates docs category index pages that render several articles", (
     "expected docs/category/basics.md"
   );
 });
+
+test("skips client module and inline script tag when injectButton is false", () => {
+  const plugin = copyPageButtonPlugin({}, { injectButton: false });
+  assert.deepEqual(plugin.getClientModules(), []);
+  assert.deepEqual(plugin.injectHtmlTags(), {});
+});
+
+test("escapes script-breaking characters in serialized plugin options", () => {
+  const plugin = copyPageButtonPlugin(
+    {},
+    {
+      labels: {
+        button: { label: "</script><script>alert(1)</script>\u2028\u2029" },
+      },
+    }
+  );
+  const { headTags } = plugin.injectHtmlTags();
+  assert.equal(headTags.length, 1);
+  assert.ok(!headTags[0].innerHTML.includes("</script>"));
+  assert.ok(headTags[0].innerHTML.includes("\\u003c/script>"));
+  assert.ok(headTags[0].innerHTML.includes("\\u2028"));
+  assert.ok(headTags[0].innerHTML.includes("\\u2029"));
+});
