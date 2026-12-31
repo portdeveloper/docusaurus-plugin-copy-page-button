@@ -36,7 +36,7 @@ type LabelGroup = {
 };
 
 export type CopyPageButtonLabels = {
-  button?: {label?: string};
+  button?: {label?: string; copied?: string};
   copy?: LabelGroup;
   view?: LabelGroup;
   copyLink?: LabelGroup;

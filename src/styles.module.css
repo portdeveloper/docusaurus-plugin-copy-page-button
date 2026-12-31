@@ -59,6 +59,22 @@
   transform: rotate(180deg);
 }
 
+.copiedIcon {
+  color: var(--ifm-color-success, #2e8555);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .copyPageDropdown {
   min-width: 300px;
   background: var(--ifm-dropdown-background-color, #1c1e21);

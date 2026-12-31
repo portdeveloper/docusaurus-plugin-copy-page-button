@@ -91,9 +91,30 @@ export default function CopyPageButton({
   };
 
   const [isOpen, setIsOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState(null);
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
+  const copiedTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimeoutRef.current) {
+        clearTimeout(copiedTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const showCopiedFeedback = () => {
+    setCopied(true);
+    if (copiedTimeoutRef.current) {
+      clearTimeout(copiedTimeoutRef.current);
+    }
+    copiedTimeoutRef.current = setTimeout(() => {
+      setCopied(false);
+      copiedTimeoutRef.current = null;
+    }, 2000);
+  };
 
   // Extract custom style configurations
   const containerStyleConfig = customStyles.container || {};
@@ -177,22 +198,25 @@ export default function CopyPageButton({
 
   const writeTextToClipboard = async (text) => {
     if (!text || text.trim() === '') {
-      return;
+      return false;
     }
 
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
+        return true;
       } else {
         const textArea = document.createElement('textarea');
         textArea.value = text;
         document.body.appendChild(textArea);
         textArea.select();
-        document.execCommand('copy');
+        const succeeded = document.execCommand('copy');
         document.body.removeChild(textArea);
+        return Boolean(succeeded);
       }
     } catch (err) {
       // Silently fail
+      return false;
     }
   };
 
@@ -202,7 +226,9 @@ export default function CopyPageButton({
       return;
     }
 
-    await writeTextToClipboard(content);
+    if (await writeTextToClipboard(content)) {
+      showCopiedFeedback();
+    }
   };
 
   // Resolve which URL the AI prompt should reference. Sites that already serve
@@ -237,7 +263,9 @@ export default function CopyPageButton({
     if (typeof window === "undefined") {
       return;
     }
-    await writeTextToClipboard(resolveContextUrl(window.location.href));
+    if (await writeTextToClipboard(resolveContextUrl(window.location.href))) {
+      showCopiedFeedback();
+    }
   };
 
   // Notify host-site analytics whenever a dropdown action runs, so maintainers
@@ -348,9 +376,13 @@ Please provide a clear summary and help me understand the key concepts covered i
     if (!mcpConfig) {
       return;
     }
-    await writeTextToClipboard(
-      JSON.stringify({ [mcpConfig.name]: mcpConfig.config }, null, 2)
-    );
+    if (
+      await writeTextToClipboard(
+        JSON.stringify({ [mcpConfig.name]: mcpConfig.config }, null, 2)
+      )
+    ) {
+      showCopiedFeedback();
+    }
   };
 
   const openMcpUrl = (url) => {
@@ -602,20 +634,43 @@ Please provide a clear summary and help me understand the key concepts covered i
           aria-expanded={isOpen}
           aria-haspopup="true"
           data-copy-page-button-trigger=""
+          data-copy-page-copied={copied ? "true" : undefined}
           ref={buttonRef}
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span className={styles.copyPageText}>{t("button", "label", "Copy page")}</span>
+          {copied ? (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={styles.copiedIcon}
+              aria-hidden="true"
+            >
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          ) : (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          )}
+          <span className={styles.copyPageText}>
+            {copied
+              ? t("button", "copied", "Copied!")
+              : t("button", "label", "Copy page")}
+          </span>
           <svg
             width="12"
             height="12"
@@ -623,6 +678,7 @@ Please provide a clear summary and help me understand the key concepts covered i
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
+            aria-hidden="true"
             className={
               isOpen ? `${styles.chevron} ${styles.open}` : styles.chevron
             }
@@ -630,6 +686,9 @@ Please provide a clear summary and help me understand the key concepts covered i
             <polyline points="6,9 12,15 18,9"></polyline>
           </svg>
         </button>
+        <span className={styles.srOnly} role="status" aria-live="polite">
+          {copied ? t("button", "copied", "Copied!") : ""}
+        </span>
       </div>
 
       {isOpen && dropdownPosition && (
