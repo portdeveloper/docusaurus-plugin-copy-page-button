@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import CopyPageButton from "./CopyPageButton";
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
+import globalData from '@generated/globalData';
 import { LISTING_PAGE_CLASSES } from "./htmlToMarkdown";
 
 // Docusaurus calls this client-module lifecycle from a layout effect after
@@ -25,7 +26,14 @@ if (ExecutionEnvironment.canUseDOM) {
   let injectionAttempts = 0;
 
   const getPluginOptions = () => {
-    return (typeof window !== "undefined" && window.__COPY_PAGE_BUTTON_OPTIONS__) || {};
+    const pluginData = globalData && globalData["copy-page-button-plugin"];
+    const globalOptions =
+      (pluginData && pluginData.default) ||
+      (pluginData && Object.values(pluginData)[0]) ||
+      null;
+    const windowOptions =
+      typeof window !== "undefined" && window.__COPY_PAGE_BUTTON_OPTIONS__;
+    return globalOptions || windowOptions || {};
   };
 
   const getPlacement = () => getPluginOptions().placement || "auto";

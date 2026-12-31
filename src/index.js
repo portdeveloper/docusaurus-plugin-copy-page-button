@@ -106,12 +106,6 @@ const getHtmlRoutePaths = (outDir) => {
   return routePaths;
 };
 
-const serializeForInlineScript = (value) =>
-  JSON.stringify(value)
-    .replace(/</g, "\\u003c")
-    .replace(/\u2028/g, "\\u2028")
-    .replace(/\u2029/g, "\\u2029");
-
 module.exports = function copyPageButtonPlugin(context, options = {}) {
   const {
     customStyles = {},
@@ -131,29 +125,25 @@ module.exports = function copyPageButtonPlugin(context, options = {}) {
       return injectButton ? [path.resolve(__dirname, "./client.js")] : [];
     },
 
-    injectHtmlTags() {
+    // Pass options via Docusaurus global data instead of an inline <script>
+    // tag so sites enforcing strict CSP (`script-src 'self'`) never hit
+    // unsafe-inline violations.
+    contentLoaded({ actions }) {
       if (!injectButton) {
-        return {};
+        return;
       }
-      return {
-        headTags: [
-          {
-            tagName: 'script',
-            innerHTML: `window.__COPY_PAGE_BUTTON_OPTIONS__ = ${serializeForInlineScript({
-              customStyles,
-              enabledActions,
-              generateMarkdownRoutes,
-              // Functions can't survive JSON serialization into the injected
-              // script, so the auto-injection path supports the boolean form.
-              // Use the React component directly for a function `markdownUrl`.
-              markdownUrl: typeof markdownUrl === "function" ? undefined : markdownUrl,
-              placement,
-              mcpServer,
-              ...otherOptions
-            })};`,
-          }
-        ]
-      };
+      actions.setGlobalData({
+        customStyles,
+        enabledActions,
+        generateMarkdownRoutes,
+        // Functions can't survive JSON serialization across the plugin/client
+        // boundary, so auto-injection supports the boolean form. Render the
+        // React component directly for a function `markdownUrl`.
+        markdownUrl: typeof markdownUrl === "function" ? undefined : markdownUrl,
+        placement,
+        mcpServer,
+        ...otherOptions,
+      });
     },
 
     postBuild({ siteConfig, routesPaths, outDir }) {

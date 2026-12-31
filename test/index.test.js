@@ -131,25 +131,42 @@ test("still generates docs category index pages that render several articles", (
   );
 });
 
-test("skips client module and inline script tag when injectButton is false", () => {
+test("skips client module and global data when injectButton is false", () => {
   const plugin = copyPageButtonPlugin({}, { injectButton: false });
   assert.deepEqual(plugin.getClientModules(), []);
-  assert.deepEqual(plugin.injectHtmlTags(), {});
+  let globalDataSet = false;
+  plugin.contentLoaded({
+    actions: {
+      setGlobalData() {
+        globalDataSet = true;
+      },
+    },
+  });
+  assert.equal(globalDataSet, false);
+  assert.equal(plugin.injectHtmlTags, undefined);
 });
 
-test("escapes script-breaking characters in serialized plugin options", () => {
+test("passes serialized plugin options via setGlobalData without inline scripts", () => {
+  let captured = null;
   const plugin = copyPageButtonPlugin(
     {},
     {
+      placement: "article",
+      markdownUrl: (url) => `${url}.md`,
       labels: {
-        button: { label: "</script><script>alert(1)</script>\u2028\u2029" },
+        button: { label: "Copy Markdown" },
       },
     }
   );
-  const { headTags } = plugin.injectHtmlTags();
-  assert.equal(headTags.length, 1);
-  assert.ok(!headTags[0].innerHTML.includes("</script>"));
-  assert.ok(headTags[0].innerHTML.includes("\\u003c/script>"));
-  assert.ok(headTags[0].innerHTML.includes("\\u2028"));
-  assert.ok(headTags[0].innerHTML.includes("\\u2029"));
+  plugin.contentLoaded({
+    actions: {
+      setGlobalData(data) {
+        captured = data;
+      },
+    },
+  });
+  assert.equal(plugin.injectHtmlTags, undefined);
+  assert.equal(captured.placement, "article");
+  assert.equal(captured.markdownUrl, undefined);
+  assert.deepEqual(captured.labels, { button: { label: "Copy Markdown" } });
 });

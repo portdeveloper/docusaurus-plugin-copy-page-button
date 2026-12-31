@@ -20,7 +20,7 @@ This is a Docusaurus plugin that adds a "Copy page" button to documentation site
 This is a client-side Docusaurus plugin that:
 1. Registers itself via the main plugin function in `src/index.js`
 2. Uses `getClientModules()` to inject client-side code
-3. Uses `injectHtmlTags()` to pass configuration options to the browser
+3. Uses `contentLoaded()` (`actions.setGlobalData`) to pass configuration options to the browser without inline `<script>` tags
 4. Auto-injects the copy button into the table of contents sidebar
 
 ### Client-Side Injection Strategy
