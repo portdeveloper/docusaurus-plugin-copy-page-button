@@ -192,3 +192,38 @@ test("package.json exports map points to existing entrypoints and type declarati
     );
   }
 });
+
+test("postBuild handles custom baseUrl, root index route, and omitted routesPaths", () => {
+  const outDir = makeOutDir();
+  fs.writeFileSync(path.join(outDir, "index.html"), PAGE_HTML);
+  writePage(outDir, "/guide", PAGE_HTML);
+
+  const plugin = copyPageButtonPlugin({}, { generateMarkdownRoutes: true });
+  plugin.postBuild({
+    siteConfig: { baseUrl: "/docs-site/", url: "https://example.com" },
+    routesPaths: undefined,
+    outDir,
+  });
+
+  const indexMdPath = path.join(outDir, "index.md");
+  const guideMdPath = path.join(outDir, "guide.md");
+  assert.ok(fs.existsSync(indexMdPath), "expected index.md");
+  assert.ok(fs.existsSync(guideMdPath), "expected guide.md");
+  assert.ok(
+    fs.readFileSync(guideMdPath, "utf8").includes("URL: https://example.com/docs-site/guide"),
+    "expected full URL with custom baseUrl"
+  );
+});
+
+test("postBuild is a no-op when generateMarkdownRoutes is false", () => {
+  const outDir = makeOutDir();
+  writePage(outDir, "/guide", PAGE_HTML);
+
+  copyPageButtonPlugin({}, { generateMarkdownRoutes: false }).postBuild({
+    siteConfig: SITE_CONFIG,
+    routesPaths: ["/guide"],
+    outDir,
+  });
+
+  assert.ok(!fs.existsSync(path.join(outDir, "guide.md")));
+});
