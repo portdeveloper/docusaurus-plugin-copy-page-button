@@ -170,3 +170,25 @@ test("passes serialized plugin options via setGlobalData without inline scripts"
   assert.equal(captured.markdownUrl, undefined);
   assert.deepEqual(captured.labels, { button: { label: "Copy Markdown" } });
 });
+
+test("package.json exports map points to existing entrypoints and type declarations", () => {
+  const pkgPath = path.resolve(__dirname, "../package.json");
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+  const rootDir = path.dirname(pkgPath);
+
+  assert.ok(pkg.exports["."], "expected root export");
+  assert.ok(pkg.exports["./react"], "expected ./react export");
+  assert.ok(pkg.exports["./package.json"], "expected ./package.json export");
+
+  for (const target of [
+    pkg.exports["."].types,
+    pkg.exports["."].default,
+    pkg.exports["./react"].types,
+    pkg.exports["./react"].default,
+  ]) {
+    assert.ok(
+      fs.existsSync(path.resolve(rootDir, target)),
+      `expected export target ${target} to exist`
+    );
+  }
+});
