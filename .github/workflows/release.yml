@@ -1,6 +1,8 @@
 name: Release
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -14,9 +16,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
-          registry-url: "https://registry.npmjs.org"
+          node-version: "24"
+      - name: Ensure npm CLI supports OIDC Trusted Publishing (>= 11.5.1)
+        run: npm install -g npm@latest && npm --version
       - run: npm test
       - run: npm run pack:check
-      - name: Publish to npm with provenance
+      - name: Publish to npm via OIDC Trusted Publishing
         run: npm publish --provenance --access public
