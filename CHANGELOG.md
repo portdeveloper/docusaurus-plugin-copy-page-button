@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## 0.10.1 — 2027-01-01
+
+### Changed
+
+- Automated releases now publish via GitHub Actions OIDC npm Trusted Publishing (Node 24 / npm `>= 11.5.1`) with cryptographic npm provenance attestations and no stored npm tokens.
+
 ## 0.10.0 — 2027-01-01
 
 ### Added
