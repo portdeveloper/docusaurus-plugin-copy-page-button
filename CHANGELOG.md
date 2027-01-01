@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## 0.10.0 — 2027-01-01
+
+### Added
+
+- Temporary visual `"Copied!"` confirmation (checkmark icon, `data-copy-page-copied="true"`, and `aria-live="polite"` status) on copy actions, localizable via `labels.button.copied` and `copyPageButton.button.copied` (#15, #27).
+- Configurable and localizable AI prompt via the `prompt` option (`{url}` placeholder or `(pageUrl) => string` on `<CopyPageButton />`) and the `copyPageButton.ai.prompt` translation ID (#23, #34).
+- Opt-in split-button mode (`splitButton: true`) for one-click Markdown copy alongside the dropdown chevron toggle, with `labels.button.moreActions` / `copyPageButton.button.moreActions` (#24, #35).
+- Zero-dependency `validateOptions` export so invalid plugin configuration surfaces clearly at Docusaurus start/build time (#25, #36).
+- `package.json` `exports` map covering `.`, `./react`, `./src/*`, and `./package.json` for modern ESM and TypeScript `moduleResolution: "node16"` / `"nodenext"` (#21, #31).
+- `SECURITY.md` vulnerability reporting policy and manual npm provenance release workflow (#19, #30).
+
+### Changed
+
+- Plugin options are now delivered via Docusaurus `contentLoaded` (`actions.setGlobalData`) + `@generated/globalData` instead of an inline `<script>` tag in `<head>`, eliminating CSP `script-src 'unsafe-inline'` violations (#19, #30).
+
+### Fixed
+
+- Markdown extraction now outputs valid GFM tables (with header separator, trailing pipes, alignment, escaped pipes, and HTML5 implicit-closing support for minified Docusaurus HTML), strips `<script>`, `<style>`, `<noscript>`, `<template>`, `<svg>`, hidden `<Tabs>` panels (`[hidden]`), `[role="tablist"]`, `.hash-link`, and self containers, fixes nested `<ul>`/`<ol>` duplication, handles complex code languages (`c++`, `c#`, `objective-c`) and nested backtick fences without stripping numeric lines, and supports Docusaurus 3 `.theme-admonition`, `<hr>`, `<del>`, `<details>/<summary>`, and named HTML entities (#16, #26).
+- Keyboard accessibility and browser safety in `CopyPageButton`: `type="button"`, `role="menu"` / `role="menuitem"`, `Escape` to close and restore focus, `ArrowDown`/`ArrowUp`/`Home`/`End` navigation (without double-advancing on open), `aria-hidden` icons, `noopener,noreferrer` on `window.open`, and Blob URL revocation (#17, #28, #37).
+- Client injection and CSS cleanup: debounced `resize` and `visibilitychange` listeners, `root = null` reset in `cleanup()`, Strategy 2 sidebar migration under `placement: "auto"`, removed dead locally-hashed `#copy-page-button-container` CSS rules, and un-nested `@media` queries (#18, #29).
+
 ## 0.9.0 — 2026-12-28
 
 ### Added
